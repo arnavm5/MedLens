@@ -1,0 +1,41 @@
+drug_class,metric,direction,role,source
+statin,ldl,down,target,2018 ACC/AHA Guideline on the Management of Blood Cholesterol
+statin,a1c,up,side_effect,FDA Drug Safety Communication: Important safety label changes to cholesterol-lowering statin drugs (2012)
+statin,glucose,up,side_effect,FDA Drug Safety Communication: Important safety label changes to cholesterol-lowering statin drugs (2012)
+cholesterol_absorption_inhibitor,ldl,down,target,2018 ACC/AHA Guideline on the Management of Blood Cholesterol
+fibrate,hdl,up,target,Gemfibrozil (Lopid) FDA prescribing information
+ace_inhibitor,systolic_bp,down,target,2017 ACC/AHA High Blood Pressure Guideline
+ace_inhibitor,diastolic_bp,down,target,2017 ACC/AHA High Blood Pressure Guideline
+ace_inhibitor,potassium,up,side_effect,2017 ACC/AHA High Blood Pressure Guideline (hyperkalemia with ACE inhibitors)
+ace_inhibitor,creatinine,up,side_effect,2017 ACC/AHA High Blood Pressure Guideline (renal function with ACE inhibitors)
+arb,systolic_bp,down,target,2017 ACC/AHA High Blood Pressure Guideline
+arb,diastolic_bp,down,target,2017 ACC/AHA High Blood Pressure Guideline
+arb,potassium,up,side_effect,2017 ACC/AHA High Blood Pressure Guideline (hyperkalemia with ARBs)
+arb,creatinine,up,side_effect,2017 ACC/AHA High Blood Pressure Guideline (renal function with ARBs)
+calcium_channel_blocker,systolic_bp,down,target,2017 ACC/AHA High Blood Pressure Guideline
+calcium_channel_blocker,diastolic_bp,down,target,2017 ACC/AHA High Blood Pressure Guideline
+thiazide_diuretic,systolic_bp,down,target,2017 ACC/AHA High Blood Pressure Guideline
+thiazide_diuretic,diastolic_bp,down,target,2017 ACC/AHA High Blood Pressure Guideline
+thiazide_diuretic,potassium,down,side_effect,2017 ACC/AHA High Blood Pressure Guideline (hypokalemia with thiazides)
+thiazide_diuretic,glucose,up,side_effect,Hydrochlorothiazide FDA prescribing information (hyperglycemia)
+beta_blocker,systolic_bp,down,target,2017 ACC/AHA High Blood Pressure Guideline
+beta_blocker,diastolic_bp,down,target,2017 ACC/AHA High Blood Pressure Guideline
+mineralocorticoid_antagonist,systolic_bp,down,target,2017 ACC/AHA High Blood Pressure Guideline
+mineralocorticoid_antagonist,diastolic_bp,down,target,2017 ACC/AHA High Blood Pressure Guideline
+mineralocorticoid_antagonist,potassium,up,side_effect,Spironolactone (Aldactone) FDA prescribing information (hyperkalemia)
+biguanide,a1c,down,target,ADA Standards of Care in Diabetes 2025 Section 9
+biguanide,glucose,down,target,ADA Standards of Care in Diabetes 2025 Section 9
+sulfonylurea,a1c,down,target,ADA Standards of Care in Diabetes 2025 Section 9
+sulfonylurea,glucose,down,target,ADA Standards of Care in Diabetes 2025 Section 9
+sulfonylurea,weight,up,side_effect,ADA Standards of Care in Diabetes 2025 Section 9 (weight gain)
+insulin,a1c,down,target,ADA Standards of Care in Diabetes 2025 Section 9
+insulin,glucose,down,target,ADA Standards of Care in Diabetes 2025 Section 9
+insulin,weight,up,side_effect,ADA Standards of Care in Diabetes 2025 Section 9 (weight gain)
+sglt2_inhibitor,a1c,down,target,ADA Standards of Care in Diabetes 2025 Section 9
+sglt2_inhibitor,glucose,down,target,ADA Standards of Care in Diabetes 2025 Section 9
+sglt2_inhibitor,weight,down,target,ADA Standards of Care in Diabetes 2025 Section 9 (weight loss)
+glp1_agonist,a1c,down,target,ADA Standards of Care in Diabetes 2025 Section 9
+glp1_agonist,glucose,down,target,ADA Standards of Care in Diabetes 2025 Section 9
+glp1_agonist,weight,down,target,ADA Standards of Care in Diabetes 2025 Section 9 (weight loss)
+dpp4_inhibitor,a1c,down,target,ADA Standards of Care in Diabetes 2025 Section 9
+dpp4_inhibitor,glucose,down,target,ADA Standards of Care in Diabetes 2025 Section 9

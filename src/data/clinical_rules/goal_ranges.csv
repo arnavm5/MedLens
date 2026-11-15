@@ -1,0 +1,14 @@
+metric,sex,low,high,unit,min_change,response_days,source
+systolic_bp,any,90,130,mm[Hg],5,28,2017 ACC/AHA High Blood Pressure Guideline (goal <130/80 mm Hg)
+diastolic_bp,any,60,80,mm[Hg],3,28,2017 ACC/AHA High Blood Pressure Guideline (goal <130/80 mm Hg)
+a1c,any,4.0,7.0,%,0.3,90,ADA Standards of Care in Diabetes 2025 Section 6 (A1c goal <7% for most adults)
+glucose,any,80,130,mg/dL,10,28,ADA Standards of Care in Diabetes 2025 Section 6 (preprandial glucose 80-130 mg/dL)
+potassium,any,3.5,5.0,mmol/L,0.3,14,MedlinePlus Potassium Blood Test (normal 3.5-5.0 mmol/L)
+creatinine,male,0.7,1.3,mg/dL,0.3,14,MedlinePlus Creatinine Blood Test (normal 0.7-1.3 mg/dL for men)
+creatinine,female,0.6,1.1,mg/dL,0.3,14,MedlinePlus Creatinine Blood Test (normal 0.6-1.1 mg/dL for women)
+creatinine,any,0.6,1.3,mg/dL,0.3,14,MedlinePlus Creatinine Blood Test
+ldl,any,0,100,mg/dL,10,42,NHLBI ATP III Cholesterol Guidelines (optimal LDL <100 mg/dL)
+hdl,male,40,,mg/dL,3,42,NHLBI ATP III Cholesterol Guidelines (HDL 40 mg/dL or higher for men)
+hdl,female,50,,mg/dL,3,42,NHLBI ATP III Cholesterol Guidelines (HDL 50 mg/dL or higher for women)
+hdl,any,40,,mg/dL,3,42,NHLBI ATP III Cholesterol Guidelines
+weight,any,,,kg,2,90,No universal goal range; trend only

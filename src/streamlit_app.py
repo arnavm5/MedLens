@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import os
 from dataclasses import dataclass
 from datetime import date
 
@@ -10,18 +9,15 @@ import streamlit as st
 from services.FHIR_client import (
     DEFAULT_BASE_URL,
     LAB_METRICS,
-    LOCAL_SYNTHEA_URL,
     FHIRClient,
     FHIRClientError,
     PatientRecord,
     parse_patient,
 )
-
-DATA_SOURCES = {
-    "SMART R4 sandbox": DEFAULT_BASE_URL,
-    "Local Synthea (Docker)": LOCAL_SYNTHEA_URL,
-    "Custom URL": None,
-}
+from services.clinical_rules import ClinicalRules, ClinicalRulesError, default_rules
+from views.common import format_date
+from views.scorecard import render_scorecard
+from views.timeline import render_timeline
 
 FOCUS_CONDITIONS = {
     "Cholesterol": ["ldl", "hdl"],
@@ -57,17 +53,16 @@ def server_available(base_url: str) -> bool:
     return get_client(base_url).is_available()
 
 
-@st.cache_data(ttl=600, show_spinner="Searching patients...")
-def search_patients(base_url: str, name: str) -> list[dict]:
-    return get_client(base_url).search_patients(name=name, max_results=25)
-
-
 @st.cache_data(ttl=3600, show_spinner="Loading demo patients...")
 def demo_patients(base_url: str) -> list[dict]:
     client = get_client(base_url)
     ids: list[str] = []
     for code in DEMO_RXNORM_CODES:
-        ids += [pid for pid in client.find_patients_on_medication(code, max_patients=8) if pid not in ids]
+        ids += [
+            pid
+            for pid in client.find_patients_on_medication(code, max_patients=8)
+            if pid not in ids
+        ]
     if not ids:
         return []
 
@@ -85,13 +80,9 @@ def _patient_label(patient: dict) -> str:
     return f"{name} ({', '.join(details)})" if details else name
 
 
-def _data_source_picker() -> str:
-    source = st.selectbox("FHIR server", list(DATA_SOURCES), key="data_source")
-    base_url = DATA_SOURCES[source]
-    if base_url is None:
-        base_url = st.text_input("Server URL", value=os.environ.get("FHIR_BASE_URL", DEFAULT_BASE_URL))
-
-    base_url = base_url.strip().rstrip("/")
+def _data_source_status() -> str:
+    base_url = DEFAULT_BASE_URL.rstrip("/")
+    st.markdown("**SMART R4 sandbox**")
     if not server_available(base_url):
         st.caption(f":red[●] Can't reach `{base_url}`")
         return base_url
@@ -101,29 +92,19 @@ def _data_source_picker() -> str:
 
 
 def _patient_picker(base_url: str) -> str | None:
-    name = st.text_input("Search by name", placeholder="e.g. Smith").strip()
     try:
-        patients = search_patients(base_url, name) if name else demo_patients(base_url)
+        patients = demo_patients(base_url)
     except FHIRClientError as exc:
-        st.error(f"Patient search failed: {exc}")
+        st.error(f"Could not load patients: {exc}")
         patients = []
 
-    if name and not patients:
-        st.info(f"No patients found matching '{name}'.")
-
     selected = st.selectbox(
-        "Patient" if name else "Demo patients",
+        "Demo patients",
         patients,
         format_func=_patient_label,
         index=None,
         placeholder="Choose a patient",
     )
-
-    with st.expander("Enter a patient ID"):
-        manual_id = st.text_input("Patient ID", label_visibility="collapsed").strip()
-
-    if manual_id:
-        return manual_id
 
     return selected["id"] if selected else None
 
@@ -133,19 +114,28 @@ def render_sidebar() -> SidebarSelection:
         st.title("MedLens")
         st.caption("Medication and lab result tracking")
 
-        role = st.segmented_control("View as", ["Patient", "Clinician"], default="Patient", key="role") or "Patient"
+        role = (
+            st.segmented_control(
+                "View as", ["Patient", "Clinician"], default="Patient", key="role"
+            )
+            or "Patient"
+        )
 
         st.subheader("Data source")
-        base_url = _data_source_picker()
+        base_url = _data_source_status()
 
         st.subheader("Patient")
         patient_id = _patient_picker(base_url)
 
         st.subheader("Focus")
-        focus = st.multiselect("Conditions", list(FOCUS_CONDITIONS), default=list(FOCUS_CONDITIONS))
+        focus = st.multiselect(
+            "Conditions", list(FOCUS_CONDITIONS), default=list(FOCUS_CONDITIONS)
+        )
         focus_metrics = [m for condition in focus for m in FOCUS_CONDITIONS[condition]]
 
-    return SidebarSelection(base_url=base_url, patient_id=patient_id, role=role, focus_metrics=focus_metrics)
+    return SidebarSelection(
+        base_url=base_url, patient_id=patient_id, role=role, focus_metrics=focus_metrics
+    )
 
 
 def _age(birth_date: str | None) -> int | None:
@@ -157,21 +147,22 @@ def _age(birth_date: str | None) -> int | None:
     return today.year - born.year - ((today.month, today.day) < (born.month, born.day))
 
 
-def _format_date(value: pd.Timestamp | None) -> str:
-    return "—" if value is None or pd.isna(value) else value.strftime("%b %d, %Y")
-
-
 def _render_current_medications(active_meds: pd.DataFrame, is_clinician: bool) -> None:
     if active_meds.empty:
         return
 
     names = active_meds["name"].tolist()
     if is_clinician:
-        names = [f"{row.name} (RxNorm {row.rxnorm})" if row.rxnorm else row.name for row in active_meds.itertuples()]
+        names = [
+            f"{row.name} (RxNorm {row.rxnorm})" if row.rxnorm else row.name
+            for row in active_meds.itertuples()
+        ]
 
     st.caption("**Current medications:** " + ", ".join(names))
     if len(active_meds) > MAX_TRACKED_MEDICATIONS:
-        st.caption(f"The safety panel tracks up to {MAX_TRACKED_MEDICATIONS} ongoing medications.")
+        st.caption(
+            f"The safety panel tracks up to {MAX_TRACKED_MEDICATIONS} ongoing medications."
+        )
 
 
 def render_header(record: PatientRecord, selection: SidebarSelection) -> None:
@@ -191,19 +182,33 @@ def render_header(record: PatientRecord, selection: SidebarSelection) -> None:
     st.markdown(" · ".join(d for d in details if d))
 
     active_meds = record.medication_periods[record.medication_periods["active"]]
-    active_conditions = record.conditions[record.conditions["clinical_status"] == "active"]
-    labs = record.observations[record.observations["metric"].isin(selection.focus_metrics)]
+    active_conditions = record.conditions[
+        record.conditions["clinical_status"] == "active"
+    ]
+    labs = record.observations[
+        record.observations["metric"].isin(selection.focus_metrics)
+    ]
     last_lab = labs["effective"].max() if not labs.empty else None
 
-    labels = ("Medicines you take", "Health conditions", "Lab results on file", "Most recent lab")
+    labels = (
+        "Medicines you take",
+        "Health conditions",
+        "Lab results on file",
+        "Most recent lab",
+    )
     if selection.is_clinician:
-        labels = ("Active medications", "Active conditions", "Tracked observations", "Last observation")
+        labels = (
+            "Active medications",
+            "Active conditions",
+            "Tracked observations",
+            "Last observation",
+        )
 
     cols = st.columns(4)
     cols[0].metric(labels[0], len(active_meds))
     cols[1].metric(labels[1], len(active_conditions))
     cols[2].metric(labels[2], len(labs))
-    cols[3].metric(labels[3], _format_date(last_lab))
+    cols[3].metric(labels[3], format_date(last_lab))
 
     _render_current_medications(active_meds, selection.is_clinician)
 
@@ -220,12 +225,32 @@ def render_welcome() -> None:
         "Choose a patient from the sidebar to get started."
     )
     st.markdown(
-        "Tracked labs: " + ", ".join(info["label"] for info in LAB_METRICS.values()) + "."
+        "Tracked labs: "
+        + ", ".join(info["label"] for info in LAB_METRICS.values())
+        + "."
     )
 
 
+def render_views(
+    record: PatientRecord, rules: ClinicalRules, selection: SidebarSelection
+) -> None:
+    timeline, scorecard, *upcoming = st.tabs(VIEWS)
+
+    with timeline:
+        render_timeline(record, rules, selection.focus_metrics, selection.is_clinician)
+
+    with scorecard:
+        render_scorecard(record, rules, selection.focus_metrics, selection.is_clinician)
+
+    for tab, view in zip(upcoming, VIEWS[2:]):
+        with tab:
+            st.info(f"The {view} view is coming soon.")
+
+
 def main() -> None:
-    st.set_page_config(page_title="MedLens", page_icon=":material/monitor_heart:", layout="wide")
+    st.set_page_config(
+        page_title="MedLens", page_icon=":material/monitor_heart:", layout="wide"
+    )
 
     selection = render_sidebar()
 
@@ -239,11 +264,14 @@ def main() -> None:
         st.error(f"Could not load patient `{selection.patient_id}`: {exc}")
         return
 
-    render_header(record, selection)
+    try:
+        rules = default_rules()
+    except ClinicalRulesError as exc:
+        st.error(str(exc))
+        return
 
-    for tab, view in zip(st.tabs(VIEWS), VIEWS):
-        with tab:
-            st.info(f"The {view} view is coming soon.")
+    render_header(record, selection)
+    render_views(record, rules, selection)
 
 
 main()

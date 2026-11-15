@@ -1,0 +1,15 @@
+drug_class,metric,first_check_days,repeat_days,note,source
+statin,ldl,84,365,Recheck LDL 4-12 weeks after starting or changing the dose and every 3-12 months after that,2018 ACC/AHA Guideline on the Management of Blood Cholesterol
+ace_inhibitor,potassium,14,365,Check potassium within 1-2 weeks of starting and at least yearly,2017 ACC/AHA High Blood Pressure Guideline
+ace_inhibitor,creatinine,14,365,Check kidney function within 1-2 weeks of starting and at least yearly,2017 ACC/AHA High Blood Pressure Guideline
+arb,potassium,14,365,Check potassium within 1-2 weeks of starting and at least yearly,2017 ACC/AHA High Blood Pressure Guideline
+arb,creatinine,14,365,Check kidney function within 1-2 weeks of starting and at least yearly,2017 ACC/AHA High Blood Pressure Guideline
+thiazide_diuretic,potassium,28,365,Check potassium after starting and at least yearly,2017 ACC/AHA High Blood Pressure Guideline
+mineralocorticoid_antagonist,potassium,7,90,Check potassium within 1 week of starting and regularly after that,Spironolactone (Aldactone) FDA prescribing information
+biguanide,creatinine,0,365,Check kidney function before starting and at least yearly,Metformin FDA prescribing information
+biguanide,a1c,90,180,Check A1c every 3 months until at goal and at least twice a year after that,ADA Standards of Care in Diabetes 2025 Section 6
+sulfonylurea,a1c,90,180,Check A1c every 3 months until at goal and at least twice a year after that,ADA Standards of Care in Diabetes 2025 Section 6
+insulin,a1c,90,180,Check A1c every 3 months until at goal and at least twice a year after that,ADA Standards of Care in Diabetes 2025 Section 6
+sglt2_inhibitor,a1c,90,180,Check A1c every 3 months until at goal and at least twice a year after that,ADA Standards of Care in Diabetes 2025 Section 6
+glp1_agonist,a1c,90,180,Check A1c every 3 months until at goal and at least twice a year after that,ADA Standards of Care in Diabetes 2025 Section 6
+dpp4_inhibitor,a1c,90,180,Check A1c every 3 months until at goal and at least twice a year after that,ADA Standards of Care in Diabetes 2025 Section 6

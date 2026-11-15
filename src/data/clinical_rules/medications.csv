@@ -1,0 +1,21 @@
+ingredient,match_terms,drug_class,condition
+simvastatin,simvastatin|simvistatin|zocor,statin,Cholesterol
+atorvastatin,atorvastatin|lipitor,statin,Cholesterol
+rosuvastatin,rosuvastatin|crestor,statin,Cholesterol
+pravastatin,pravastatin|pravachol,statin,Cholesterol
+ezetimibe,ezetimibe|zetia,cholesterol_absorption_inhibitor,Cholesterol
+gemfibrozil,gemfibrozil|lopid,fibrate,Cholesterol
+lisinopril,lisinopril|zestril|prinivil,ace_inhibitor,High blood pressure
+losartan,losartan|cozaar,arb,High blood pressure
+amlodipine,amlodipine|norvasc,calcium_channel_blocker,High blood pressure
+hydrochlorothiazide,hydrochlorothiazide|hctz|microzide,thiazide_diuretic,High blood pressure
+chlorthalidone,chlorthalidone|thalitone,thiazide_diuretic,High blood pressure
+metoprolol,metoprolol|toprol|lopressor,beta_blocker,High blood pressure
+spironolactone,spironolactone|aldactone,mineralocorticoid_antagonist,High blood pressure
+metformin,metformin|glucophage,biguanide,Diabetes
+glipizide,glipizide|glucotrol,sulfonylurea,Diabetes
+insulin,insulin|humulin|novolin|lantus,insulin,Diabetes
+empagliflozin,empagliflozin|jardiance,sglt2_inhibitor,Diabetes
+liraglutide,liraglutide|victoza,glp1_agonist,Diabetes
+semaglutide,semaglutide|ozempic|rybelsus,glp1_agonist,Diabetes
+sitagliptin,sitagliptin|januvia,dpp4_inhibitor,Diabetes

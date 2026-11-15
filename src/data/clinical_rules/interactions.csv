@@ -1,0 +1,7 @@
+drug_a,drug_b,severity,effect,recommendation,source
+simvastatin,amlodipine,moderate,Higher simvastatin levels and risk of muscle injury,Do not exceed simvastatin 20 mg daily,FDA Drug Safety Communication: New restrictions for simvastatin (2011)
+simvastatin,gemfibrozil,major,High risk of muscle injury (myopathy/rhabdomyolysis),Do not use together,FDA Drug Safety Communication: New restrictions for simvastatin (2011)
+ace_inhibitor,arb,major,Dual RAAS blockade raises risk of high potassium and kidney injury,Avoid combining,2017 ACC/AHA High Blood Pressure Guideline
+ace_inhibitor,mineralocorticoid_antagonist,moderate,Risk of high potassium,Monitor potassium closely,Spironolactone (Aldactone) FDA prescribing information
+arb,mineralocorticoid_antagonist,moderate,Risk of high potassium,Monitor potassium closely,Spironolactone (Aldactone) FDA prescribing information
+sulfonylurea,insulin,moderate,Higher risk of low blood sugar,Consider lowering the sulfonylurea or insulin dose,ADA Standards of Care in Diabetes 2025 Section 9
