@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
+from datetime import date
 from typing import Any
 from urllib.parse import urlparse
 
@@ -171,6 +172,30 @@ class FHIRClient:
 
         return patient_ids
 
+    def find_medication_periods(self, rxnorm_code: str, max_patients: int = 50) -> pd.DataFrame:
+        params = {
+            "code": f"{RXNORM}|{rxnorm_code}",
+            "_elements": "subject,medicationCodeableConcept,status,authoredOn,dispenseRequest",
+        }
+        requests_by_patient: dict[str, list[dict[str, Any]]] = {}
+        for request in self.iter_search("MedicationRequest", params):
+            patient_id = reference_id(request.get("subject"))
+            if not patient_id:
+                continue
+            if patient_id not in requests_by_patient and len(requests_by_patient) == max_patients:
+                break
+
+            requests_by_patient.setdefault(patient_id, []).append(request)
+
+        frames = [
+            medication_periods(medications_to_df(requests)).assign(patient_id=patient_id)
+            for patient_id, requests in requests_by_patient.items()
+        ]
+        if not frames:
+            return pd.DataFrame(columns=[*PERIOD_COLUMNS, "patient_id"])
+
+        return pd.concat(frames, ignore_index=True)
+
     def get_cohort_observations(
         self,
         patient_ids: Iterable[str],
@@ -221,6 +246,15 @@ def parse_patient(resource: dict[str, Any]) -> dict[str, Any]:
         "birth_date": resource.get("birthDate"),
         "deceased": bool(resource.get("deceasedBoolean") or resource.get("deceasedDateTime")),
     }
+
+
+def patient_age(birth_date: str | None, today: date | None = None) -> int | None:
+    if not birth_date:
+        return None
+
+    born = date.fromisoformat(birth_date[:10])
+    today = today or date.today()
+    return today.year - born.year - ((today.month, today.day) < (born.month, born.day))
 
 
 def observation_rows(resource: dict[str, Any]) -> list[dict[str, Any]]:

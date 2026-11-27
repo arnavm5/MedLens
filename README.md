@@ -5,13 +5,17 @@ patient's medical history, and shows how their medications line up with changes 
 results. It focuses on three conditions: **high cholesterol**, **high blood pressure**, and
 **diabetes**.
 
-Planned views:
+Views:
 
 - **Timeline**: lab results over time, with each metric's goal range highlighted.
 - **Scorecard**: how each medication relates to changes in specific lab results.
-- **Safety Panel**: risks, warnings, and to-dos, drawn from scheduled labs, known drug pairings,
-  and current medication use (up to 5 ongoing medications).
-- **Comparison**: this patient's data plotted against other patients on the same medication.
+- **Safety Panel**: lab checks that are due or overdue after starting a medication, known drug
+  interactions, duplicate or overlapping medications, and out-of-range results for labs that a
+  current medication affects. It checks up to 5 ongoing medications.
+- **Comparison**: this patient's results plotted against other patients on the same medication
+  (matched by RxNorm code), with goal ranges marked. Other patients are never named, and labs
+  with fewer than 3 comparable patients are hidden. Clinicians can filter by cohort size, sex,
+  and age.
 
 Tracked metrics: blood pressure, A1c, glucose, potassium, creatinine, LDL, HDL, and weight.
 

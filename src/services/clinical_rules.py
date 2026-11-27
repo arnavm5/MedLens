@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
@@ -80,9 +81,9 @@ class ClinicalRules:
         if not name:
             return self.medications.iloc[0:0]
 
-        name = name.lower()
+        words = set(re.findall(r"[a-z0-9]+", name.lower()))
         matches = self.medications["match_terms"].apply(
-            lambda terms: any(term in name for term in terms)
+            lambda terms: any(term in words for term in terms)
         )
         return self.medications[matches]
 

@@ -1,8 +1,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date
-
 import pandas as pd
 import streamlit as st
 
@@ -13,9 +11,13 @@ from services.FHIR_client import (
     FHIRClientError,
     PatientRecord,
     parse_patient,
+    patient_age,
 )
 from services.clinical_rules import ClinicalRules, ClinicalRulesError, default_rules
+from services.safety import MAX_TRACKED_MEDICATIONS
 from views.common import format_date
+from views.comparison import render_comparison
+from views.safety import render_safety_panel
 from views.scorecard import render_scorecard
 from views.timeline import render_timeline
 
@@ -26,8 +28,6 @@ FOCUS_CONDITIONS = {
 }
 
 DEMO_RXNORM_CODES = ["316672", "316049", "860975"]
-
-MAX_TRACKED_MEDICATIONS = 5
 
 VIEWS = ["Timeline", "Scorecard", "Safety Panel", "Comparison"]
 
@@ -138,15 +138,6 @@ def render_sidebar() -> SidebarSelection:
     )
 
 
-def _age(birth_date: str | None) -> int | None:
-    if not birth_date:
-        return None
-
-    born = date.fromisoformat(birth_date[:10])
-    today = date.today()
-    return today.year - born.year - ((today.month, today.day) < (born.month, born.day))
-
-
 def _render_current_medications(active_meds: pd.DataFrame, is_clinician: bool) -> None:
     if active_meds.empty:
         return
@@ -167,7 +158,7 @@ def _render_current_medications(active_meds: pd.DataFrame, is_clinician: bool) -
 
 def render_header(record: PatientRecord, selection: SidebarSelection) -> None:
     patient = record.patient
-    age = _age(patient.get("birth_date"))
+    age = patient_age(patient.get("birth_date"))
 
     st.title(patient.get("name") or "Unknown patient")
     details = [
@@ -234,7 +225,7 @@ def render_welcome() -> None:
 def render_views(
     record: PatientRecord, rules: ClinicalRules, selection: SidebarSelection
 ) -> None:
-    timeline, scorecard, *upcoming = st.tabs(VIEWS)
+    timeline, scorecard, safety, comparison = st.tabs(VIEWS)
 
     with timeline:
         render_timeline(record, rules, selection.focus_metrics, selection.is_clinician)
@@ -242,9 +233,19 @@ def render_views(
     with scorecard:
         render_scorecard(record, rules, selection.focus_metrics, selection.is_clinician)
 
-    for tab, view in zip(upcoming, VIEWS[2:]):
-        with tab:
-            st.info(f"The {view} view is coming soon.")
+    with safety:
+        render_safety_panel(
+            record, rules, selection.focus_metrics, selection.is_clinician
+        )
+
+    with comparison:
+        render_comparison(
+            record,
+            rules,
+            selection.base_url,
+            selection.focus_metrics,
+            selection.is_clinician,
+        )
 
 
 def main() -> None:

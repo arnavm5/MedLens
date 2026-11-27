@@ -78,7 +78,7 @@ class ResponseFit:
 
 
 def _normalize_unit(unit: str | None) -> str:
-    unit = (unit or "").strip().lower()
+    unit = unit.strip().lower() if isinstance(unit, str) else ""
     return UNIT_ALIASES.get(unit, unit)
 
 
