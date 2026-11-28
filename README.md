@@ -38,7 +38,7 @@ There is no database or backend service. All data is read directly from FHIR.
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate        # Windows (PowerShell): .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 streamlit run src/streamlit_app.py
 ```
